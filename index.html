@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SPECDUMS Limited — IGWE BU IKE Portal</title>
+  <script src="https://cdn.tailwindcss.com" onerror="window.__twFailed=true"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" onerror="window.__chartFailed=true"></script>
+  <link rel="stylesheet" href="css/portal.css" />
+</head>
+<body class="antialiased selection:bg-sky-500/30 selection:text-sky-200">
+  <!-- Full-Body Sliding Property Background -->
+  <div id="bgSlideshow" class="bg-slideshow-layer" aria-hidden="true"></div>
+  <div id="bgScrim" class="bg-scrim" aria-hidden="true"></div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden max-w-md rounded-xl border border-sky-400/30 bg-slate-900/95 px-4 py-3 text-sm text-slate-100 shadow-2xl backdrop-blur-md"></div>
+
+  <!-- Top Header & Navigation -->
+  <header class="sticky top-0 z-30 glass-panel border-b border-slate-700/60">
+    <div class="mx-auto max-w-7xl px-4 py-3.5 sm:px-6 lg:px-8">
+      <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+        <!-- Inline House Logo + SPECDUMS Limited + IGWE BU IKE -->
+        <div class="flex items-center gap-3 flex-wrap">
+          <div class="flex items-center gap-2.5">
+            <span class="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-slate-100 via-slate-300 to-slate-500 text-slate-900 shadow-lg ring-1 ring-white/40" title="SPECDUMS Limited House Emblem">
+              <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 10.5L12 3l9 7.5"></path>
+                <path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"></path>
+                <path d="M9.5 21v-6a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v6"></path>
+              </svg>
+            </span>
+            <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight brand-gradient-text">SPECDUMS Limited</h1>
+          </div>
+
+          <span class="inline-flex items-center rounded-full border border-amber-400/40 bg-amber-500/15 px-3 py-1 text-xs font-bold tracking-wider text-amber-200 uppercase">
+            IGWE BU IKE
+          </span>
+
+          <span id="syncStatusBadge" class="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-500/15 px-2.5 py-1 text-xs font-medium text-emerald-200">
+            <span class="h-2 w-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            Sheet Connected
+          </span>
+        </div>
+
+        <!-- Right Controls: Backdrop Switcher, Sync, Admin PIN Toggle -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="nextBackdropBtn" type="button" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-600/70 bg-slate-800/80 px-3 py-1.5 text-xs font-medium text-slate-200 hover:border-sky-400/50 hover:text-white transition">
+            <svg class="h-3.5 w-3.5 text-sky-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+              <circle cx="8.5" cy="8.5" r="1.5"></circle>
+              <path d="m21 15-5-5L5 21"></path>
+            </svg>
+            Next Backdrop
+          </button>
+
+          <button id="syncNowBtn" type="button" class="inline-flex items-center gap-1.5 rounded-lg border border-sky-500/40 bg-sky-500/15 px-3 py-1.5 text-xs font-semibold text-sky-200 hover:bg-sky-500/25 transition">
+            <svg id="syncIcon" class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+              <path d="M3 3v5h5"></path>
+              <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"></path>
+              <path d="M16 16h5v5"></path>
+            </svg>
+            Sync Google Sheet
+          </button>
+
+          <button id="adminToggleBtn" type="button" class="inline-flex items-center gap-1.5 rounded-lg border border-amber-400/40 bg-amber-500/15 px-3 py-1.5 text-xs font-semibold text-amber-200 hover:bg-amber-500/25 transition">
+            <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+            <span id="adminStatusLabel">Member View (PIN: 2026)</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Tab Navigation Bar -->
+      <nav id="tabNav" class="mt-3 flex items-center gap-1.5 overflow-x-auto custom-scrollbar pb-1" aria-label="Portal Tabs"></nav>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8 space-y-6">
+    <!-- Header Sliding Tab Showcase Carousel -->
+    <section class="glass-panel rounded-2xl p-4 sm:p-5 shadow-xl">
+      <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+        <div class="flex flex-col sm:flex-row sm:items-center gap-4 flex-1">
+          <div class="relative h-28 w-full sm:w-44 shrink-0 overflow-hidden rounded-xl border border-slate-600/60 bg-slate-900">
+            <img id="carouselImg" src="" alt="Tab Showcase" class="h-full w-full object-cover transition-all duration-500" />
+            <div class="absolute bottom-1.5 left-1.5 rounded bg-slate-950/80 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-sky-300" id="carouselSheetTag"></div>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-[11px] font-bold uppercase tracking-widest text-sky-400">Tab Spotlight</span>
+              <span class="text-xs text-slate-400" id="carouselCounter">1 / 8</span>
+            </div>
+            <h2 id="carouselTitle" class="text-lg sm:text-xl font-bold text-white"></h2>
+            <p id="carouselDesc" class="text-sm text-slate-300 max-w-2xl"></p>
+            <div class="pt-1 flex items-center gap-3 flex-wrap">
+              <button id="carouselOpenBtn" type="button" class="inline-flex items-center gap-1.5 rounded-lg bg-sky-500 px-3.5 py-1.5 text-xs font-bold text-slate-950 hover:bg-sky-400 transition">
+                Open Tab Page
+                <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                  <path d="M5 12h14"></path>
+                  <path d="m12 5 7 7-7 7"></path>
+                </svg>
+              </button>
+              <a href="https://docs.google.com/spreadsheets/d/1YbVDXonID3aKPZheeDAVgFuUBrNB-2QoTZ5ss6aS9NQ/edit?usp=drivesdk" target="_blank" rel="noopener noreferrer" class="text-xs font-medium text-sky-300 hover:text-sky-200 underline underline-offset-4">
+                Open Source Google Sheet
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between lg:justify-end gap-2">
+          <div id="carouselDots" class="flex items-center gap-1.5"></div>
+          <div class="flex items-center gap-1.5 ml-2">
+            <button id="carouselPrevBtn" type="button" class="rounded-lg border border-slate-600/70 bg-slate-800/80 p-2 text-slate-200 hover:border-sky-400/50 hover:text-white transition" title="Previous Tab">
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="m15 18-6-6 6-6"></path>
+              </svg>
+            </button>
+            <button id="carouselNextBtn" type="button" class="rounded-lg border border-slate-600/70 bg-slate-800/80 p-2 text-slate-200 hover:border-sky-400/50 hover:text-white transition" title="Next Tab">
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="m9 18 6-6-6-6"></path>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Global KPI Summary Strip -->
+    <section id="kpiStrip" class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4"></section>
+
+    <!-- Active Tab View -->
+    <section id="tabContentArea" class="space-y-6"></section>
+
+    <!-- Google Sheet Connection & Backdrop Settings Card -->
+    <section class="glass-panel rounded-2xl p-5 shadow-xl">
+      <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+        <div>
+          <h3 class="text-base font-bold text-white">Google Sheet Live Sync &amp; Backdrop Visibility</h3>
+          <p class="text-xs text-slate-300 mt-0.5">
+            Connected Sheet ID: <code class="rounded bg-slate-900/90 px-1.5 py-0.5 text-sky-300">1YbVDXonID3aKPZheeDAVgFuUBrNB-2QoTZ5ss6aS9NQ</code> — Optional Apps Script Web App URL enables live cloud appends/deletes.
+          </p>
+        </div>
+
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+          <div class="flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-900/70 px-3 py-1.5">
+            <label for="scrimRange" class="text-xs text-slate-300 whitespace-nowrap">Dark Scrim</label>
+            <input id="scrimRange" type="range" min="5" max="75" value="34" class="w-24 accent-sky-400" />
+            <span id="scrimValueLabel" class="text-xs font-mono text-sky-300 w-9 text-right">34%</span>
+          </div>
+
+          <input id="appsScriptUrlInput" type="url" placeholder="Optional Google Apps Script Web App URL..." class="rounded-lg border border-slate-600/70 bg-slate-900/80 px-3 py-1.5 text-xs text-white placeholder-slate-400 focus:border-sky-400 focus:outline-none w-full sm:w-72" />
+
+          <button id="saveSyncConfigBtn" type="button" class="rounded-lg bg-emerald-500 px-3.5 py-1.5 text-xs font-bold text-slate-950 hover:bg-emerald-400 transition whitespace-nowrap">
+            Save &amp; Pull Sheet
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Admin PIN Modal -->
+  <div id="adminPinModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 p-4 backdrop-blur-sm">
+    <div class="w-full max-w-sm rounded-2xl border border-slate-700 bg-slate-900 p-6 shadow-2xl">
+      <h3 class="text-lg font-bold text-white">Admin Access Required</h3>
+      <p class="mt-1 text-xs text-slate-300">Enter the Admin PIN (<span class="font-mono text-amber-300">2026</span>) to enable deleting records across Minutes, Resolutions, Receipts &amp; Tokens, and Projects.</p>
+      <form id="adminPinForm" class="mt-4 space-y-3">
+        <input id="adminPinInput" type="password" inputmode="numeric" maxlength="10" placeholder="Enter PIN (2026)" class="w-full rounded-lg border border-slate-600 bg-slate-950 px-3.5 py-2 text-sm text-white focus:border-amber-400 focus:outline-none" required />
+        <div class="flex items-center justify-end gap-2 pt-1">
+          <button id="cancelPinBtn" type="button" class="rounded-lg border border-slate-700 px-3.5 py-1.5 text-xs font-medium text-slate-300 hover:text-white">Cancel</button>
+          <button type="submit" class="rounded-lg bg-amber-400 px-4 py-1.5 text-xs font-bold text-slate-950 hover:bg-amber-300">Unlock Admin</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add Record Modal (Minutes, Resolutions, Receipts & Tokens, Projects) -->
+  <div id="addRecordModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 p-4 backdrop-blur-sm">
+    <div class="w-full max-w-lg rounded-2xl border border-slate-700 bg-slate-900 p-6 shadow-2xl max-h-[90vh] overflow-y-auto custom-scrollbar">
+      <div class="flex items-center justify-between">
+        <h3 id="addRecordTitle" class="text-lg font-bold text-white">Add New Record</h3>
+        <button id="closeAddRecordBtn" type="button" class="rounded-lg p-1 text-slate-400 hover:bg-slate-800 hover:text-white">✕</button>
+      </div>
+      <form id="addRecordForm" class="mt-4 space-y-3"></form>
+    </div>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/default-data.js"></script>
+  <script src="js/sheet-sync.js"></script>
+  <script src="js/portal.js"></script>
+</body>
+</html>
